@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Porcentagem</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --card-hover: #1a1a1a;
+            --border: #252525;
+            --text: #e4e4e4;
+            --text-dim: #888;
+            --accent: #8b5cf6;
+            --accent-dim: #6d28d9;
+            --input-bg: #0f0f0f;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: var(--text-dim);
+            font-size: 1.05em;
+            font-weight: 400;
+        }
+
+        .calculators {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        }
+
+        .calc-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calc-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dim));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .calc-card:hover {
+            background: var(--card-hover);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.2);
+        }
+
+        .calc-card:hover::before {
+            opacity: 1;
+        }
+
+        .calc-card h2 {
+            font-size: 1.35em;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 12px;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .calc-icon {
+            font-size: 1.3em;
+        }
+
+        .example {
+            background: var(--input-bg);
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-dim);
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            border-left: 3px solid var(--accent);
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.9em;
+            transition: color 0.2s ease;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.2s ease;
+            background: var(--input-bg);
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .input-group input:hover {
+            border-color: #333;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--card);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .input-group input:focus + .input-icon {
+            color: var(--accent);
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-dim);
+            opacity: 0.5;
+        }
+
+        .result {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+            color: white;
+            padding: 18px 20px;
+            border-radius: 14px;
+            margin-top: 16px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 600;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            line-height: 1.4;
+        }
+
+        .result.empty {
+            background: var(--input-bg);
+            color: var(--text-dim);
+            font-weight: 400;
+            font-size: 0.95em;
+        }
+
+        .result.show {
+            animation: resultPop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes resultPop {
+            0% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.02);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Space Grotesk', sans-serif;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-dim);
+            margin-top: 56px;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: var(--card-hover);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            white-space: nowrap;
+            border: 1px solid var(--border);
+        }
+
+        .input-group:hover .tooltip {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2em;
+            }
+            
+            .calculators {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .calc-card {
+                padding: 24px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 6px;
+            border: 3px solid var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .calc-card {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .calc-card:nth-child(1) { animation-delay: 0.1s; }
+        .calc-card:nth-child(2) { animation-delay: 0.2s; }
+        .calc-card:nth-child(3) { animation-delay: 0.3s; }
+        .calc-card:nth-child(4) { animation-delay: 0.4s; }
+        .calc-card:nth-child(5) { animation-delay: 0.5s; }
+        .calc-card:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Calculadora de Porcentagem</h1>
+            <p>Cálculos instantâneos com precisão total</p>
+        </header>
+
+        <div class="calculators">
+            <div class="calc-card">
+                <h2><span class="calc-icon">🎯</span> Quanto é X% de Y?</h2>
+                <p class="example">Exemplo: Quanto é 15% de 1.000?</p>
+                <div class="input-group">
+                    <label>Porcentagem (%)</label>
+                    <input type="number" id="calc1-percent" placeholder="Digite a porcentagem, exemplo: 15" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Valor base</label>
+                    <input type="number" id="calc1-value" placeholder="Digite o valor, exemplo: 1000" step="0.01">
+                </div>
+                <button onclick="calcPercentOf()"><span>Calcular resultado</span></button>
+                <div id="result1" class="result empty">O resultado aparecerá aqui</div>
+            </div>
+
+            <div class="calc-card">
+                <h2><span class="calc-icon">📊</span> X é quanto % de Y?</h2>
+                <p class="example">Exemplo: 150 representa quanto % de 1.000?</p>
+                <div class="input-group">
+                    <label>Valor que representa (X)</label>
+                    <input type="number" id="calc2-value" placeholder="Digite o valor, exemplo: 150" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Valor total (Y)</label>
+                    <input type="number" id="calc2-total" placeholder="Digite o total, exemplo: 1000" step="0.01">
+                </div>
+                <button onclick="calcWhatPercent()"><span>Calcular resultado</span></button>
+                <div id="result2" class="result empty">O resultado aparecerá aqui</div>
+            </div>
+
+            <div class="calc-card">
+                <h2><span class="calc-icon">📈</span> Aumento percentual</h2>
+                <p class="example">Exemplo: Salário de 2.000 com aumento de 10%</p>
+                <div class="input-group">
+                    <label>Valor inicial</label>
+                    <input type="number" id="calc3-initial" placeholder="Digite o valor inicial, exemplo: 2000" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Percentual de aumento (%)</label>
+                    <input type="number" id="calc3-percent" placeholder="Digite o percentual, exemplo: 10" step="0.01">
+                </div>
+                <button onclick="calcIncrease()"><span>Calcular resultado</span></button>
+                <div id="result3" class="result empty">O resultado aparecerá aqui</div>
+            </div>
+
+            <div class="calc-card">
+                <h2><span class="calc-icon">🏷️</span> Desconto percentual</h2>
+                <p class="example">Exemplo: Produto de 500 com desconto de 20%</p>
+                <div class="input-group">
+                    <label>Valor inicial</label>
+                    <input type="number" id="calc4-initial" placeholder="Digite o valor inicial, exemplo: 500" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Percentual de desconto (%)</label>
+                    <input type="number" id="calc4-percent" placeholder="Digite o percentual, exemplo: 20" step="0.01">
+                </div>
+                <button onclick="calcDiscount()"><span>Calcular resultado</span></button>
+                <div id="result4" class="result empty">O resultado aparecerá aqui</div>
+            </div>
+
+            <div class="calc-card">
+                <h2><span class="calc-icon">📉</span> Diferença percentual</h2>
+                <p class="example">Exemplo: Faturamento que era 5.000 e passou para 6.500</p>
+                <div class="input-group">
+                    <label>Valor inicial</label>
+                    <input type="number" id="calc5-initial" placeholder="Digite o valor inicial, exemplo: 5000" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Valor final</label>
+                    <input type="number" id="calc5-final" placeholder="Digite o valor final, exemplo: 6500" step="0.01">
+                </div>
+                <button onclick="calcDifference()"><span>Calcular resultado</span></button>
+                <div id="result5" class="result empty">O resultado aparecerá aqui</div>
+            </div>
+
+            <div class="calc-card">
+                <h2><span class="calc-icon">🔄</span> Valor original</h2>
+                <p class="example">Exemplo: Produto custa 400 após desconto de 20%</p>
+                <div class="input-group">
+                    <label>Valor após desconto ou aumento</label>
+                    <input type="number" id="calc6-final" placeholder="Digite o valor atual, exemplo: 400" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Percentual aplicado (%)</label>
+                    <input type="number" id="calc6-percent" placeholder="Use negativo para desconto (-20) ou positivo para aumento (+15)" step="0.01">
+                </div>
+                <button onclick="calcOriginal()"><span>Calcular resultado</span></button>
+                <div id="result6" class="result empty">O resultado aparecerá aqui</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>⚡ Processamento instantâneo no seu navegador • 100% privado e seguro</p>
+        </footer>
+    </div>
+
+    <script>
+        function formatNumber(num) {
+            return num.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function showResult(elementId, text, isEmpty = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = text;
+            element.classList.remove('show');
+            
+            if (isEmpty) {
+                element.classList.add('empty');
+            } else {
+                element.classList.remove('empty');
+                setTimeout(() => element.classList.add('show'), 10);
+            }
+        }
+
+        function calcPercentOf() {
+            const percent = parseFloat(document.getElementById('calc1-percent').value);
+            const value = parseFloat(document.getElementById('calc1-value').value);
+
+            if (isNaN(percent) || isNaN(value)) {
+                showResult('result1', 'Por favor, preencha todos os campos para continuar', true);
+                return;
+            }
+
+            const result = (percent / 100) * value;
+            showResult('result1', `${percent}% de ${formatNumber(value)} = ${formatNumber(result)}`);
+        }
+
+        function calcWhatPercent() {
+            const value = parseFloat(document.getElementById('calc2-value').value);
+            const total = parseFloat(document.getElementById('calc2-total').value);
+
+            if (isNaN(value) || isNaN(total) || total === 0) {
+                showResult('result2', 'Por favor, preencha todos os campos corretamente', true);
+                return;
+            }
+
+            const result = (value / total) * 100;
+            showResult('result2', `${formatNumber(value)} representa ${formatNumber(result)}% de ${formatNumber(total)}`);
+        }
+
+        function calcIncrease() {
+            const initial = parseFloat(document.getElementById('calc3-initial').value);
+            const percent = parseFloat(document.getElementById('calc3-percent').value);
+
+            if (isNaN(initial) || isNaN(percent)) {
+                showResult('result3', 'Por favor, preencha todos os campos para continuar', true);
+                return;
+            }
+
+            const increase = (percent / 100) * initial;
+            const final = initial + increase;
+            showResult('result3', `${formatNumber(initial)} + ${percent}% = ${formatNumber(final)} (aumento de ${formatNumber(increase)})`);
+        }
+
+        function calcDiscount() {
+            const initial = parseFloat(document.getElementById('calc4-initial').value);
+            const percent = parseFloat(document.getElementById('calc4-percent').value);
+
+            if (isNaN(initial) || isNaN(percent)) {
+                showResult('result4', 'Por favor, preencha todos os campos para continuar', true);
+                return;
+            }
+
+            const discount = (percent / 100) * initial;
+            const final = initial - discount;
+            showResult('result4', `${formatNumber(initial)} - ${percent}% = ${formatNumber(final)} (desconto de ${formatNumber(discount)})`);
+        }
+
+        function calcDifference() {
+            const initial = parseFloat(document.getElementById('calc5-initial').value);
+            const final = parseFloat(document.getElementById('calc5-final').value);
+
+            if (isNaN(initial) || isNaN(final) || initial === 0) {
+                showResult('result5', 'Por favor, preencha todos os campos corretamente', true);
+                return;
+            }
+
+            const difference = ((final - initial) / initial) * 100;
+            const emoji = difference > 0 ? '📈' : '📉';
+            const type = difference > 0 ? 'Aumento' : 'Redução';
+            showResult('result5', `${emoji} ${type} de ${formatNumber(Math.abs(difference))}% (de ${formatNumber(initial)} para ${formatNumber(final)})`);
+        }
+
+        function calcOriginal() {
+            const final = parseFloat(document.getElementById('calc6-final').value);
+            const percent = parseFloat(document.getElementById('calc6-percent').value);
+
+            if (isNaN(final) || isNaN(percent)) {
+                showResult('result6', 'Por favor, preencha todos os campos para continuar', true);
+                return;
+            }
+
+            const original = final / (1 + (percent / 100));
+            const type = percent > 0 ? 'aumento' : 'desconto';
+            showResult('result6', `O valor original era ${formatNumber(original)} (antes do ${type} de ${Math.abs(percent)}%)`);
+        }
+
+        // Enter key support
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const button = this.parentElement.parentElement.querySelector('button');
+                    if (button) button.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
